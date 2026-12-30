@@ -1,12 +1,13 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, SectionList, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AccountResponse } from '@/api/types';
-import { useAuth } from '@/auth/AuthProvider';
 import { formatMoney } from '@/lib/format';
 import { buildAccountGroups, type AccountGroup } from './accountGroups';
 import { accountNameParts } from './accountName';
 import { useAccounts } from './useAccounts';
+import { configurationQueryKey } from './useConfiguration';
 
 // `nested` rows sit under a sub-group header that already names the institution.
 type Row =
@@ -70,9 +71,9 @@ function AccountRow({ account, nested }: { account: AccountResponse; nested: boo
   );
 }
 
-export function AccountList() {
+export function AccountList({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
-  const { serverUrl } = useAuth();
+  const queryClient = useQueryClient();
   const accounts = useAccounts();
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string) =>
@@ -116,7 +117,10 @@ export function AccountList() {
       }))}
       keyExtractor={(row) => (row.type === 'account' ? row.account.id : row.group.key)}
       refreshing={accounts.isRefetching}
-      onRefresh={() => void accounts.refetch()}
+      onRefresh={() => {
+        void accounts.refetch();
+        void queryClient.invalidateQueries({ queryKey: configurationQueryKey });
+      }}
       stickySectionHeadersEnabled={false}
       contentContainerClassName="flex-grow px-4"
       renderSectionHeader={({ section }) => (
@@ -138,19 +142,23 @@ export function AccountList() {
           <AccountRow account={item.account} nested={item.nested} />
         )
       }
+      ListFooterComponent={
+        accounts.data.length > 0 ? (
+          <Pressable accessibilityRole="button" onPress={onCreate} className="py-4">
+            <Text className="text-base text-blue-600">{t('accounts.create.add')}</Text>
+          </Pressable>
+        ) : undefined
+      }
       ListEmptyComponent={
         <View className="flex-1 items-center justify-center p-6">
           <Text className="text-center text-base text-gray-700">{t('home.noAccounts')}</Text>
-          {/* Account creation isn't in the mobile MVP; web is served from the same origin. */}
-          {serverUrl ? (
-            <Pressable
-              accessibilityRole="link"
-              onPress={() => void Linking.openURL(`${serverUrl}/app/`)}
-              className="mt-3"
-            >
-              <Text className="text-base text-blue-600">{t('home.openWeb')}</Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={onCreate}
+            className="mt-3 rounded-lg bg-blue-600 px-4 py-3"
+          >
+            <Text className="text-base font-semibold text-white">{t('home.createAccount')}</Text>
+          </Pressable>
         </View>
       }
     />

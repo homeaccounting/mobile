@@ -1,102 +1,26 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import type { AccountResponse, PromptResponse, TransactionResponse } from '@/api/types';
-import { AuthProvider } from '@/auth/AuthProvider';
-import { createSessionStore } from '@/auth/session';
+import type { PromptResponse } from '@/api/types';
 import i18n from '@/i18n';
 import { queryClient } from '@/lib/queryClient';
-import Home from '../app/(app)/index';
-import { mockFetch, type RecordedRequest } from './fetch';
+import { mockFetch } from './fetch';
+import {
+  account,
+  accountRequests,
+  backend,
+  configurationRequests,
+  promptField,
+  renderHome,
+  send,
+  t,
+  tx,
+} from './homeScreen';
 import { resetSecureStore, secureStoreMock } from './secureStore';
 
 jest.mock(
   'expo-secure-store',
   () => jest.requireActual<typeof import('./secureStore')>('./secureStore').secureStoreMock,
 );
-
-const t = (k: string, o?: Record<string, unknown>) => i18n.t(k, o);
-
-function account(over: Partial<AccountResponse> = {}): AccountResponse {
-  return {
-    id: 'acc-1',
-    name: 'Wallet',
-    balance: 100,
-    currency: 'USD',
-    overdraftLimit: null,
-    subtype: null,
-    status: 'Opened',
-    role: 'owner',
-    version: 1,
-    ...over,
-  };
-}
-
-function tx(over: Partial<TransactionResponse> = {}): TransactionResponse {
-  return {
-    id: 'tx-1',
-    sourceAccountId: 'acc-1',
-    targetAccountId: 'ext-1',
-    sourceAmount: 4.5,
-    sourceCurrency: 'USD',
-    targetAmount: 4.5,
-    targetCurrency: 'USD',
-    description: 'Coffee',
-    transactionType: 'expense',
-    date: '2026-10-30T10:00:00Z',
-    ...over,
-  };
-}
-
-type Reply = Parameters<typeof mockFetch>[0];
-
-function backend({
-  accounts = () => [account()],
-  prompt = () => ({ status: 200, body: { kind: 'transactions', succeeded: [], failed: [] } }),
-}: {
-  accounts?: () => AccountResponse[];
-  prompt?: (req: RecordedRequest) => ReturnType<Reply>;
-} = {}) {
-  return mockFetch((req) => {
-    if (req.url.endsWith('/api/accounts')) {
-      const list = accounts();
-      return { status: 200, body: { accounts: list, totalCount: list.length } };
-    }
-    if (req.url.endsWith('/api/prompt')) return prompt(req);
-    return { status: 200 };
-  });
-}
-
-const metrics = {
-  frame: { x: 0, y: 0, width: 390, height: 844 },
-  insets: { top: 0, left: 0, right: 0, bottom: 0 },
-};
-
-// The (app) group only mounts once signed in, so the session is loaded before Home renders.
-async function renderHome() {
-  const store = createSessionStore();
-  await store.load();
-  await render(
-    <SafeAreaProvider initialMetrics={metrics}>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider store={store}>
-          <Home />
-        </AuthProvider>
-      </QueryClientProvider>
-    </SafeAreaProvider>,
-  );
-  return store;
-}
-
-const promptField = () => screen.getByLabelText(t('home.promptLabel'));
-const accountRequests = (seen: RecordedRequest[]) =>
-  seen.filter((r) => r.url.endsWith('/api/accounts'));
-
-async function send(text: string) {
-  await fireEvent.changeText(promptField(), text);
-  await fireEvent.press(screen.getByRole('button', { name: t('home.send') }));
-}
 
 beforeAll(() => queryClient.setDefaultOptions({ queries: { retry: false } }));
 
@@ -226,15 +150,16 @@ describe('account list', () => {
     await screen.findByText('Wallet');
     await fireEvent(screen.getByTestId('accounts'), 'refresh');
     await waitFor(() => expect(accountRequests(seen)).toHaveLength(2));
+    await waitFor(() => expect(configurationRequests(seen)).toHaveLength(2));
   });
 
-  it('points to the web app when there are no accounts', async () => {
+  it('offers to create the first account', async () => {
     backend({ accounts: () => [account({ status: 'Closed' })] });
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderHome();
     expect(await screen.findByText(t('home.noAccounts'))).toBeTruthy();
-    await fireEvent.press(screen.getByRole('link', { name: t('home.openWeb') }));
-    expect(open).toHaveBeenCalledWith('https://h.example/app/');
+    expect(screen.queryByRole('link')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: t('home.createAccount') }));
+    expect(screen.getByText(t('accounts.create.title'))).toBeTruthy();
   });
 
   it('offers a retry when accounts fail to load', async () => {
