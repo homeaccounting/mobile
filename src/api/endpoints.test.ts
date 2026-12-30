@@ -2,6 +2,7 @@ import { mockFetch } from '../../test/fetch';
 import { ApiClient } from './client';
 import { authApi } from './auth';
 import { accountsApi } from './accounts';
+import { configurationApi } from './configuration';
 import { promptApi } from './prompt';
 
 const client = new ApiClient({
@@ -79,6 +80,31 @@ describe('accountsApi', () => {
     const seen = mockFetch(() => ({ status: 200, body: { accounts: [account], totalCount: 1 } }));
     await expect(accountsApi(client).list()).resolves.toEqual([account]);
     expect(seen[0]?.url).toBe('http://localhost:8080/api/accounts');
+  });
+
+  it('creates an account with POST /api/accounts', async () => {
+    const created = { id: 'a2', name: 'Pocket' };
+    const seen = mockFetch(() => ({ status: 200, body: created }));
+    const body = {
+      name: 'Pocket',
+      currency: 'USD',
+      initialBalance: 50,
+      subtype: { type: 'cash' as const },
+    };
+    await expect(accountsApi(client).create(body)).resolves.toEqual(created);
+    expect(seen[0]?.url).toBe('http://localhost:8080/api/accounts');
+    expect(seen[0]?.method).toBe('POST');
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual(body);
+  });
+});
+
+describe('configurationApi', () => {
+  it('reads GET /api/users/me/configuration', async () => {
+    const body = { defaultCurrency: 'UAH', defaults: { account: 'a1' } };
+    const seen = mockFetch(() => ({ status: 200, body }));
+    await expect(configurationApi(client).get()).resolves.toEqual(body);
+    expect(seen[0]?.url).toBe('http://localhost:8080/api/users/me/configuration');
+    expect(seen[0]?.method).toBe('GET');
   });
 });
 

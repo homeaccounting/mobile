@@ -75,6 +75,27 @@
       "electronics": "Electronics",
       "equipment": "Equipment",
       "furniture": "Furniture"
+    },
+    "create": {
+      "add": "Add account",
+      "title": "New account",
+      "cancel": "Cancel",
+      "name": "Name",
+      "type": "Type",
+      "currency": "Currency",
+      "openingBalance": "Opening balance",
+      "overdraftLimit": "Overdraft limit",
+      "spendHint": "You can't spend more than this until you add income",
+      "limitHint": "Leave empty if it can't go below zero",
+      "loanLimitHint": "Leave empty for no limit",
+      "submit": "Create",
+      "nameRequired": "Enter a name",
+      "nameTooLong": "At most 120 characters",
+      "invalidAmount": "Enter an amount, like 1234.56",
+      "negativeNotAllowed": "Only bank accounts and loans can start below zero",
+      "limitMustCover": "Enter a limit that covers the negative balance",
+      "limitNegative": "Enter zero or more",
+      "noResponse": "No response from the server. The account may have been created: check the list before trying again."
     }
   }
 }
