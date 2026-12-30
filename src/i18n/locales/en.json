@@ -21,7 +21,10 @@
     "promptUpstream": "Couldn't process that. Try again or rephrase.",
     "captureDisabled": "Capture isn't enabled on this server.",
     "captureDisabledHint": "The server admin can turn it on by setting LLM_API_KEY.",
-    "selfHostDocs": "Self-hosting guide"
+    "selfHostDocs": "Self-hosting guide",
+    "recordingTo": "Recording to: {{name}}",
+    "recordTo": "Record to",
+    "defaultAccount": "Default"
   },
   "auth": {
     "email": "Email",

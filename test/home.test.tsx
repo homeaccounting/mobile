@@ -95,7 +95,7 @@ describe('account list', () => {
     expect(screen.getByText('Property')).toBeTruthy();
     // Same name and bank in two currencies: the balances tell them apart.
     expect(screen.getAllByText('Mono')).toHaveLength(2);
-    expect(screen.queryByText(/Mono · /)).toBeNull();
+    expect(screen.queryByText(/^Mono · /)).toBeNull();
   });
 
   it('collapses and expands a group from its header', async () => {
