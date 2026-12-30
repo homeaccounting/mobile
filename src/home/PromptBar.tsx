@@ -5,11 +5,14 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { ApiError, NetworkError } from '@/api/client';
 import { promptApi } from '@/api/prompt';
-import type { PromptResponse } from '@/api/types';
+import type { PromptResponse, UUID } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { accountsQueryKey } from './useAccounts';
+import { configurationQueryKey } from './useConfiguration';
 
 interface Props {
+  /** Sent with the prompt; left out when the server should apply the saved default. */
+  accountId?: UUID;
   onSend: () => void;
   onResult: (result: PromptResponse) => void;
   onCaptureDisabled: () => void;
@@ -23,16 +26,18 @@ function errorMessage(err: unknown, t: TFunction): string {
   return t('errors.generic');
 }
 
-export function PromptBar({ onSend, onResult, onCaptureDisabled }: Props) {
+export function PromptBar({ accountId, onSend, onResult, onCaptureDisabled }: Props) {
   const { t } = useTranslation();
   const { client } = useAuth();
   const queryClient = useQueryClient();
   const [text, setText] = useState('');
   const prompt = useMutation({
-    mutationFn: (value: string) => promptApi(client).submit({ text: value }),
+    mutationFn: (value: string) => promptApi(client).submit({ text: value, account: accountId }),
     onSuccess: (result) => {
       setText('');
       void queryClient.invalidateQueries({ queryKey: accountsQueryKey });
+      // The default may have changed on web; keep "Recording to" in step with the server.
+      void queryClient.invalidateQueries({ queryKey: configurationQueryKey });
       onResult(result);
     },
     onError: (err) => {

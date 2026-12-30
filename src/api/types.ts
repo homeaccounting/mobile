@@ -84,6 +84,27 @@ export interface AccountListResponse {
   totalCount: number;
 }
 
+// Currencies offered at account creation. Matches the backend's `parseCurrency`.
+export const SUPPORTED_CURRENCIES = ['UAH', 'USD', 'EUR', 'GBP'] as const;
+export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
+
+// The optional per-type details (bank name, lender, …) are entered on web.
+export interface CreateAccountRequest {
+  name: string;
+  initialBalance: number;
+  currency: string; // SupportedCurrency at creation; widens to string at rest
+  overdraftLimit?: number; // omit when none
+  subtype?: { type: AccountSubtypeType };
+}
+
+// --- Configuration ---
+
+// Subset of web/src/api/types.ts ConfigurationResponse — only what mobile reads.
+export interface ConfigurationResponse {
+  defaultCurrency: string;
+  defaults: { account: UUID | null };
+}
+
 // Subset of web/src/api/types.ts TransactionResponse — only what the mobile
 // prompt result card reads. Extend from web's definition when a screen needs more.
 export interface TransactionResponse {

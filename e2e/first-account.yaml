@@ -1,0 +1,32 @@
+# A new user creates their first account in the app, then records to it with no default set.
+# Needs the same setup as home.yaml.
+appId: com.homeaccounting.app
+env:
+  # The seed script runs on the host. The app's view of the backend (SERVER_URL) is passed
+  # with -e and defaulted where it's used, since a value here would override -e.
+  API_URL: http://localhost:8080
+---
+- runScript: seed-user.js
+- runFlow: subflows/sign-in.yaml
+- tapOn: Create your first account
+# Not "Wallet": CI's fake LLM always answers with that account, so recording to
+# "Pocket" proves that the app sent the account shown above the prompt.
+- tapOn: Name
+- inputText: Pocket
+- hideKeyboard
+- tapOn: USD
+- tapOn: Opening balance
+- inputText: '100'
+- hideKeyboard
+- tapOn: Create
+- extendedWaitUntil:
+    visible: 'Recording to: Pocket.*'
+    timeout: 30000
+- assertVisible: \$100\.00
+- tapOn: What did you spend or earn?
+- inputText: coffee 4.50
+- tapOn: Send
+- extendedWaitUntil:
+    visible: .*· Pocket
+    timeout: 60000
+- assertVisible: \$95\.50

@@ -9,8 +9,8 @@
     "language": "Language",
     "update": "App update",
     "updateBuiltIn": "built-in",
-    "noAccounts": "Create your first account on the web",
-    "openWeb": "Open the web app",
+    "noAccounts": "You don't have any accounts yet",
+    "createAccount": "Create your first account",
     "accountsError": "Couldn't load your accounts.",
     "retry": "Retry",
     "promptLabel": "What did you spend or earn?",
@@ -21,7 +21,10 @@
     "promptUpstream": "Couldn't process that. Try again or rephrase.",
     "captureDisabled": "Capture isn't enabled on this server.",
     "captureDisabledHint": "The server admin can turn it on by setting LLM_API_KEY.",
-    "selfHostDocs": "Self-hosting guide"
+    "selfHostDocs": "Self-hosting guide",
+    "recordingTo": "Recording to: {{name}}",
+    "recordTo": "Record to",
+    "defaultAccount": "Default"
   },
   "auth": {
     "email": "Email",
@@ -75,6 +78,27 @@
       "electronics": "Electronics",
       "equipment": "Equipment",
       "furniture": "Furniture"
+    },
+    "create": {
+      "add": "Add account",
+      "title": "New account",
+      "cancel": "Cancel",
+      "name": "Name",
+      "type": "Type",
+      "currency": "Currency",
+      "openingBalance": "Opening balance",
+      "overdraftLimit": "Overdraft limit",
+      "spendHint": "You can't spend more than this until you add income",
+      "limitHint": "Leave empty if it can't go below zero",
+      "loanLimitHint": "Leave empty for no limit",
+      "submit": "Create",
+      "nameRequired": "Enter a name",
+      "nameTooLong": "At most 120 characters",
+      "invalidAmount": "Enter an amount, like 1234.56",
+      "negativeNotAllowed": "Only bank accounts and loans can start below zero",
+      "limitMustCover": "Enter a limit that covers the negative balance",
+      "limitNegative": "Enter zero or more",
+      "noResponse": "No response from the server. The account may have been created: check the list before trying again."
     }
   }
 }

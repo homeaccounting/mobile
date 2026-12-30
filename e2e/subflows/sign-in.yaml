@@ -1,0 +1,29 @@
+# Open the app and sign in as the user from seed-user.js.
+appId: com.homeaccounting.app
+---
+- runFlow: launch.yaml
+# The iOS keychain survives clearState, so an earlier run may still be signed in there.
+- runFlow:
+    when:
+      visible: Settings
+    commands:
+      - tapOn: Settings
+      - tapOn: Sign out
+# Hide the keyboard between fields so the next tap isn't swallowed by it.
+- tapOn: Email
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn: Password
+- inputText: ${output.password}
+- hideKeyboard
+# Change focuses the field with the cursor at the end, so erasing clears it.
+- tapOn: Change
+- eraseText: 100
+- inputText: "${typeof SERVER_URL === 'undefined' ? 'http://localhost:8080' : SERVER_URL}"
+- hideKeyboard
+- tapOn: Sign in
+- extendedWaitUntil:
+    visible: Settings|Not now|Never
+    timeout: 30000
+- waitForAnimationToEnd
+- runFlow: decline-save-password.yaml

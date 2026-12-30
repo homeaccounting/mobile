@@ -1,7 +1,8 @@
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Updates from 'expo-updates';
 import { useAuth } from '@/auth/AuthProvider';
+import { Sheet } from '@/components/Sheet';
 import { SUPPORTED_LANGUAGES } from '@/i18n';
 import { setLanguage } from '@/i18n/language';
 import { updateLabel } from './updateLabel';
@@ -16,20 +17,13 @@ export function SettingsSheet({ visible, onClose }: Props) {
   const auth = useAuth();
   const update = updateLabel(Updates, t('home.updateBuiltIn'));
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      title={t('home.settings')}
+      closeLabel={t('home.close')}
+      onClose={onClose}
     >
-      <View className="flex-1 bg-white p-6">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xl font-semibold">{t('home.settings')}</Text>
-          <Pressable accessibilityRole="button" onPress={onClose}>
-            <Text className="text-base text-blue-600">{t('home.close')}</Text>
-          </Pressable>
-        </View>
-
+      <View className="flex-1 px-6 pb-6">
         <Text className="mt-6 text-sm text-gray-500">{t('home.server')}</Text>
         <Text className="mt-1 text-base">{auth.serverUrl}</Text>
 
@@ -66,6 +60,6 @@ export function SettingsSheet({ visible, onClose }: Props) {
           <Text className="text-base text-red-600">{t('home.signOut')}</Text>
         </Pressable>
       </View>
-    </Modal>
+    </Sheet>
   );
 }
