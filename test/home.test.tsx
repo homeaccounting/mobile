@@ -3,7 +3,6 @@ import { Linking } from 'react-native';
 import type { PromptResponse } from '@/api/types';
 import i18n from '@/i18n';
 import { queryClient } from '@/lib/queryClient';
-import { mockFetch } from './fetch';
 import {
   account,
   accountRequests,
@@ -163,15 +162,12 @@ describe('account list', () => {
   });
 
   it('offers a retry when accounts fail to load', async () => {
-    let fail = true;
-    mockFetch(() =>
-      fail
-        ? { reject: new TypeError('offline') }
-        : { status: 200, body: { accounts: [account()], totalCount: 1 } },
-    );
+    backend();
+    const online = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new TypeError('offline'));
     await renderHome();
     expect(await screen.findByText(t('home.accountsError'))).toBeTruthy();
-    fail = false;
+    globalThis.fetch = online;
     await fireEvent.press(screen.getByRole('button', { name: t('home.retry') }));
     expect(await screen.findByText('Wallet')).toBeTruthy();
   });

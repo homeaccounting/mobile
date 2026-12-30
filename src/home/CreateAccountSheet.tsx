@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -18,6 +17,7 @@ import {
   type AccountSubtypeType,
   type SupportedCurrency,
 } from '@/api/types';
+import { Sheet } from '@/components/Sheet';
 import {
   hasOverdraftLimit,
   validateCreateAccount,
@@ -33,20 +33,21 @@ interface Props {
 }
 
 export function CreateAccountSheet({ visible, onClose }: Props) {
+  const { t } = useTranslation();
   // Read here, not in the form, so the profile is loaded by the time the form opens.
   const { data: configuration } = useConfiguration();
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      title={t('accounts.create.title')}
+      closeLabel={t('accounts.create.cancel')}
+      onClose={onClose}
     >
       <CreateAccountForm
         profileCurrency={SUPPORTED_CURRENCIES.find((c) => c === configuration?.defaultCurrency)}
         onClose={onClose}
       />
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -128,17 +129,15 @@ function CreateAccountForm({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-white"
+      // On iOS the ScrollView adjusts itself: this view would misplace the keyboard in a page sheet.
+      behavior={Platform.OS === 'android' ? 'padding' : undefined}
+      className="flex-1"
     >
-      <ScrollView contentContainerClassName="p-6" keyboardShouldPersistTaps="handled">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xl font-semibold">{t('accounts.create.title')}</Text>
-          <Pressable accessibilityRole="button" onPress={onClose}>
-            <Text className="text-base text-blue-600">{t('accounts.create.cancel')}</Text>
-          </Pressable>
-        </View>
-
+      <ScrollView
+        contentContainerClassName="px-6 pb-6"
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Field
           label={t('accounts.create.name')}
           value={name}

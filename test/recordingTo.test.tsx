@@ -171,3 +171,18 @@ it('follows a default changed elsewhere after the next record', async () => {
   await record(seen, 'coffee');
   expect(await findTarget(CARD)).toBeTruthy();
 });
+
+it('comes back when the accounts are retried after an offline start', async () => {
+  const seen = backend({ accounts: () => [wallet], configuration: profile(null) });
+  const online = globalThis.fetch;
+  globalThis.fetch = () => Promise.reject(new TypeError('offline'));
+  await renderHome();
+  const retry = await screen.findByRole('button', { name: t('home.retry') });
+  await waitFor(() => expect(queryClient.getQueryState(['configuration'])?.status).toBe('error'));
+
+  globalThis.fetch = online;
+  await fireEvent.press(retry);
+  expect(await findTarget(WALLET)).toBeTruthy();
+  await record(seen, 'coffee');
+  expect(promptRequests(seen)).toEqual([{ text: 'coffee', account: 'acc-1' }]);
+});

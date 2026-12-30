@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AccountResponse, UUID } from '@/api/types';
+import { Sheet } from '@/components/Sheet';
 import { formatMoney } from '@/lib/format';
 import { accountNameParts, shortAccountName } from './accountName';
 
@@ -30,57 +31,44 @@ export function RecordingTo({ accounts, selected, defaultId, onSelect }: Props) 
           {label} ▾
         </Text>
       </Pressable>
-      <Modal
-        visible={open}
-        animationType="slide"
-        presentationStyle="pageSheet"
-        onRequestClose={close}
-      >
-        <View className="flex-1 bg-white">
-          <View className="flex-row items-center justify-between p-6 pb-2">
-            <Text className="text-xl font-semibold">{t('home.recordTo')}</Text>
-            <Pressable accessibilityRole="button" onPress={close}>
-              <Text className="text-base text-blue-600">{t('home.close')}</Text>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerClassName="px-6 pb-6">
-            {accounts.map((account) => {
-              const checked = account.id === selected.id;
-              const { qualifier } = accountNameParts(account);
-              return (
-                <Pressable
-                  key={account.id}
-                  accessibilityRole="radio"
-                  accessibilityLabel={shortAccountName(account)}
-                  accessibilityState={{ checked }}
-                  onPress={() => {
-                    onSelect(account.id);
-                    close();
-                  }}
-                  className={`mt-2 flex-row items-center justify-between rounded-lg border px-4 py-3 ${checked ? 'border-blue-600 bg-blue-50' : 'border-gray-300'}`}
-                >
-                  <View className="flex-1">
-                    <Text className="text-base" numberOfLines={1}>
-                      {account.name}
-                    </Text>
-                    {qualifier ? (
-                      <Text className="text-sm text-gray-500" numberOfLines={1}>
-                        {qualifier}
-                      </Text>
-                    ) : null}
-                    {account.id === defaultId ? (
-                      <Text className="text-sm text-gray-500">{t('home.defaultAccount')}</Text>
-                    ) : null}
-                  </View>
-                  <Text className="ml-3 text-base font-semibold">
-                    {formatMoney(account.balance, account.currency, i18n.language)}
+      <Sheet visible={open} title={t('home.recordTo')} closeLabel={t('home.close')} onClose={close}>
+        <ScrollView contentContainerClassName="px-6 pb-6">
+          {accounts.map((account) => {
+            const checked = account.id === selected.id;
+            const { qualifier } = accountNameParts(account);
+            return (
+              <Pressable
+                key={account.id}
+                accessibilityRole="radio"
+                accessibilityLabel={shortAccountName(account)}
+                accessibilityState={{ checked }}
+                onPress={() => {
+                  onSelect(account.id);
+                  close();
+                }}
+                className={`mt-2 flex-row items-center justify-between rounded-lg border px-4 py-3 ${checked ? 'border-blue-600 bg-blue-50' : 'border-gray-300'}`}
+              >
+                <View className="flex-1">
+                  <Text className="text-base" numberOfLines={1}>
+                    {account.name}
                   </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
-      </Modal>
+                  {qualifier ? (
+                    <Text className="text-sm text-gray-500" numberOfLines={1}>
+                      {qualifier}
+                    </Text>
+                  ) : null}
+                  {account.id === defaultId ? (
+                    <Text className="text-sm text-gray-500">{t('home.defaultAccount')}</Text>
+                  ) : null}
+                </View>
+                <Text className="ml-3 text-base font-semibold">
+                  {formatMoney(account.balance, account.currency, i18n.language)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      </Sheet>
     </>
   );
 }

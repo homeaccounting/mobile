@@ -83,6 +83,12 @@ export function AccountList({ onCreate }: { onCreate: () => void }) {
       return next;
     });
 
+  // The profile too: it holds the default that "Recording to" starts on.
+  const refresh = () => {
+    void accounts.refetch();
+    void queryClient.invalidateQueries({ queryKey: configurationQueryKey });
+  };
+
   if (accounts.isPending) return <ActivityIndicator className="flex-1" />;
   if (accounts.isError)
     return (
@@ -90,7 +96,7 @@ export function AccountList({ onCreate }: { onCreate: () => void }) {
         <Text className="text-base text-gray-700">{t('home.accountsError')}</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => void accounts.refetch()}
+          onPress={refresh}
           className="mt-3 rounded-lg border border-gray-300 px-4 py-2"
         >
           <Text className="text-base">{t('home.retry')}</Text>
@@ -117,10 +123,7 @@ export function AccountList({ onCreate }: { onCreate: () => void }) {
       }))}
       keyExtractor={(row) => (row.type === 'account' ? row.account.id : row.group.key)}
       refreshing={accounts.isRefetching}
-      onRefresh={() => {
-        void accounts.refetch();
-        void queryClient.invalidateQueries({ queryKey: configurationQueryKey });
-      }}
+      onRefresh={refresh}
       stickySectionHeadersEnabled={false}
       contentContainerClassName="flex-grow px-4"
       renderSectionHeader={({ section }) => (
